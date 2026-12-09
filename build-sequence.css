@@ -1,0 +1,30 @@
+.build-sequence {
+  margin: 0 0 16px;
+  padding: 12px;
+  border: 1px solid var(--ors-edge);
+  background: #11150feb;
+}
+.build-sequence[hidden] { display: none; }
+.build-sequence-top { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.build-stage-name { color: var(--ors-glint); font-weight: 650; }
+.build-replay {
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--ors-edge);
+  background: #232a20;
+  color: #fff0d9;
+  font-size: .85rem;
+}
+.build-replay:hover { border-color: var(--ors-brass); }
+.build-stages {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 6px;
+  font-size: clamp(.65rem, 1.3vw, .8rem);
+}
+.build-stages li { border-block-start: 2px solid var(--ors-edge); padding-block-start: 5px; color: #e7dac7; }
+.build-stages li[data-done], .build-stages li[aria-current="step"] { border-color: var(--ors-brass); }
+.build-stages li[aria-current="step"] { color: var(--ors-glint); font-weight: 700; }
