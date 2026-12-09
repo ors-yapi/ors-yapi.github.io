@@ -5,7 +5,6 @@
 
   const drawing = scene.querySelector('.structure');
   const status = board.querySelector('.build-stage-name');
-  const replay = board.querySelector('.build-replay');
   const steps = [...board.querySelectorAll('.build-stages li')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const parts = ['ground', 'foundation', 'building', 'roof'].map(name => drawing.querySelector('.' + name));
@@ -19,8 +18,16 @@
   const durations = [800, 850, 1400, 950];
   let animations = [];
   let runId = 0;
+  let nextRun;
+  let inView = false;
+  const root = document.documentElement;
+  const layer = () => drawing.dataset.layer || 'all';
+  const canPlay = () => inView && !document.hidden && !motion.matches
+    && !root.classList.contains('motion-off') && layer() === 'all';
 
   function showComplete(label = 'Yapı tamamlandı') {
+    clearTimeout(nextRun);
+    nextRun = undefined;
     runId += 1;
     animations.forEach(animation => animation.cancel());
     animations = [];
@@ -29,16 +36,12 @@
       step.toggleAttribute('data-done', label === 'Yapı tamamlandı');
     });
     status.textContent = label;
-    replay.hidden = motion.matches;
   }
 
   async function build() {
+    if (!canPlay()) return;
     showComplete();
-    if (motion.matches || document.documentElement.classList.contains('motion-off')) return;
     const id = runId;
-    if (drawing.dataset.layer && drawing.dataset.layer !== 'all') {
-      document.querySelector('#teknik button[data-layer="all"]').click();
-    }
     steps.forEach(step => step.removeAttribute('data-done'));
     const pending = [...parts, ...notes].map(part => part.animate(
       [{opacity: 0}, {opacity: 0}], {duration: 1, fill: 'both'}
@@ -66,24 +69,35 @@
       });
       animations.push(...reveal);
       await Promise.all(reveal.map(animation => animation.finished));
-      if (id === runId) showComplete();
+      if (id !== runId) return;
+      showComplete();
+      if (canPlay()) nextRun = setTimeout(build, 1700);
     } catch {
       if (id === runId) showComplete();
     }
   }
 
+  function updatePlayback() {
+    if (!canPlay()) {
+      showComplete(layer() === 'all' ? 'Yapı tamamlandı' : 'Katman incelemesi');
+    } else if (!animations.length && nextRun === undefined) {
+      build();
+    }
+  }
+
   board.hidden = false;
-  if (motion.matches) showComplete();
-  replay.addEventListener('click', build);
-  motion.addEventListener('change', () => { if (motion.matches) showComplete(); else replay.hidden = false; });
-  document.querySelector('#teknik .layer-controls').addEventListener('click', event => {
-    if (event.target.closest('button[data-layer]') && animations.length) showComplete('Katman incelemesi');
+  showComplete();
+  motion.addEventListener('change', updatePlayback);
+  document.addEventListener('visibilitychange', updatePlayback);
+  new MutationObserver(updatePlayback).observe(drawing, {
+    attributes: true, attributeFilter: ['data-layer'],
+  });
+  new MutationObserver(updatePlayback).observe(root, {
+    attributes: true, attributeFilter: ['class'],
   });
   const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    if (drawing.dataset.layer && drawing.dataset.layer !== 'all') return;
-    build();
-  }, {threshold: .45});
+    inView = entry.isIntersecting;
+    updatePlayback();
+  }, {threshold: .35});
   observer.observe(drawing);
 })();

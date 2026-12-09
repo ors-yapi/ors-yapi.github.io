@@ -5,17 +5,7 @@
   background: #11150feb;
 }
 .build-sequence[hidden] { display: none; }
-.build-sequence-top { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
 .build-stage-name { color: var(--ors-glint); font-weight: 650; }
-.build-replay {
-  min-height: 44px;
-  padding: 4px 10px;
-  border: 1px solid var(--ors-edge);
-  background: #232a20;
-  color: #fff0d9;
-  font-size: .85rem;
-}
-.build-replay:hover { border-color: var(--ors-brass); }
 .build-stages {
   list-style: none;
   padding: 0;
